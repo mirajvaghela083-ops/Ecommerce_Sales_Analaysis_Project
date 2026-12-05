@@ -1,0 +1,19 @@
+# Power BI Desktop Project (PBIP) local/cache files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

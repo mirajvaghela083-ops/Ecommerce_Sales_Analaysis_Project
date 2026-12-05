@@ -1,0 +1,57 @@
+// =========================================================================
+// Power BI DAX Measures & Helper Columns: India E-Commerce Sales Analysis
+// Table: ecommerce_sales_cleaned (from data/ecommerce_sales_cleaned.csv)
+// Currency: Indian Rupee (INR / ₹)
+// =========================================================================
+
+// -------------------------------------------------------------------------
+// 1. CORE KPI MEASURES (Paste via Home -> New Measure)
+// -------------------------------------------------------------------------
+
+// Format: Currency (₹ English (India) or custom format: ₹#,##,##0.00)
+Total Sales = SUM(ecommerce_sales_cleaned[Sales])
+
+// Format: Currency (₹ English (India) or custom format: ₹#,##,##0.00)
+Total Profit = SUM(ecommerce_sales_cleaned[Profit])
+
+// Format: Whole number (#,##0)
+Total Orders = DISTINCTCOUNT(ecommerce_sales_cleaned[Order ID])
+
+// Format: Whole number (#,##0)
+Total Customers = DISTINCTCOUNT(ecommerce_sales_cleaned[Customer ID])
+
+// Format: Currency (₹#,##,##0.00)
+Average Order Value = DIVIDE([Total Sales], [Total Orders], 0)
+
+// Format: Percentage (0.0%)
+Profit Margin % = DIVIDE([Total Profit], [Total Sales], 0)
+
+
+// -------------------------------------------------------------------------
+// 2. OPTIONAL HELPER CALCULATED COLUMNS (Paste via Table View -> New Column)
+//    Useful for Visual 1 (Monthly Sales Trend) chronological sorting
+// -------------------------------------------------------------------------
+
+YearMonth = FORMAT(ecommerce_sales_cleaned[Order Date], "yyyy-MM")
+
+Month Name = FORMAT(ecommerce_sales_cleaned[Order Date], "MMM yyyy")
+
+Month Sort = YEAR(ecommerce_sales_cleaned[Order Date]) * 100 + MONTH(ecommerce_sales_cleaned[Order Date])
+// Tip: Select [Month Name] -> Column tools -> Sort by column -> [Month Sort]
+
+
+// -------------------------------------------------------------------------
+// 3. DYNAMIC FORMAT STRING (Cr / Lac) FOR [Total Sales], [Total Profit], [Average Order Value]
+//    (Measure tools -> Format -> Dynamic -> Format)
+// -------------------------------------------------------------------------
+/*
+VAR _val = SELECTEDMEASURE()
+VAR _abs = ABS(_val)
+RETURN
+SWITCH(
+    TRUE(),
+    _abs >= 10000000, """" & FORMAT(_val / 10000000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Cr""",
+    _abs >= 100000, """" & FORMAT(_val / 100000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Lac""",
+    "₹#,##,##0;-₹#,##,##0;₹0"
+)
+*/

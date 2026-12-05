@@ -1,0 +1,171 @@
+table ecommerce_sales_cleaned
+	lineageTag: 1a2b3c4d-0001-4000-8000-000000000001
+
+	measure 'Total Sales' = SUM(ecommerce_sales_cleaned[Sales])
+		lineageTag: 1a2b3c4d-0002-4000-8000-000000000001
+		formatStringDefinition = ```
+				VAR _val = SELECTEDMEASURE()
+				VAR _abs = ABS(_val)
+				RETURN
+				SWITCH(
+					TRUE(),
+					_abs >= 10000000, """" & FORMAT(_val / 10000000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Cr""",
+					_abs >= 100000, """" & FORMAT(_val / 100000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Lac""",
+					"₹#,##,##0;-₹#,##,##0;₹0"
+				)
+				```
+
+	measure 'Total Profit' = SUM(ecommerce_sales_cleaned[Profit])
+		lineageTag: 1a2b3c4d-0002-4000-8000-000000000002
+		formatStringDefinition = ```
+				VAR _val = SELECTEDMEASURE()
+				VAR _abs = ABS(_val)
+				RETURN
+				SWITCH(
+					TRUE(),
+					_abs >= 10000000, """" & FORMAT(_val / 10000000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Cr""",
+					_abs >= 100000, """" & FORMAT(_val / 100000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Lac""",
+					"₹#,##,##0;-₹#,##,##0;₹0"
+				)
+				```
+
+	measure 'Total Orders' = DISTINCTCOUNT(ecommerce_sales_cleaned[Order ID])
+		formatString: #,##0
+		lineageTag: 1a2b3c4d-0002-4000-8000-000000000003
+
+	measure 'Total Customers' = DISTINCTCOUNT(ecommerce_sales_cleaned[Customer ID])
+		formatString: #,##0
+		lineageTag: 1a2b3c4d-0002-4000-8000-000000000004
+
+	measure 'Average Order Value' = DIVIDE([Total Sales], [Total Orders], 0)
+		lineageTag: 1a2b3c4d-0002-4000-8000-000000000005
+		formatStringDefinition = ```
+				VAR _val = SELECTEDMEASURE()
+				VAR _abs = ABS(_val)
+				RETURN
+				SWITCH(
+					TRUE(),
+					_abs >= 10000000, """" & FORMAT(_val / 10000000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Cr""",
+					_abs >= 100000, """" & FORMAT(_val / 100000, "₹#,##0.00;-₹#,##0.00;₹0.00") & " Lac""",
+					"₹#,##,##0;-₹#,##,##0;₹0"
+				)
+				```
+
+	measure 'Profit Margin %' = DIVIDE([Total Profit], [Total Sales], 0)
+		formatString: 0.0%
+		lineageTag: 1a2b3c4d-0002-4000-8000-000000000006
+
+	column 'Order ID'
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000001
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000002
+		summarizeBy: none
+		sourceColumn: Order Date
+
+	column 'Customer ID'
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000003
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000004
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+	column City
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000005
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000006
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000007
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000008
+		summarizeBy: none
+		sourceColumn: Product Name
+
+	column Category
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000009
+		summarizeBy: none
+		sourceColumn: Category
+
+	column Sales
+		dataType: double
+		formatString: ₹#,##,##0.00
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000010
+		summarizeBy: sum
+		sourceColumn: Sales
+
+	column Quantity
+		dataType: int64
+		formatString: #,##0
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000011
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+	column Profit
+		dataType: double
+		formatString: ₹#,##,##0.00
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000012
+		summarizeBy: sum
+		sourceColumn: Profit
+
+	column 'Payment Method'
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000013
+		summarizeBy: none
+		sourceColumn: Payment Method
+
+	column 'Order Status'
+		dataType: string
+		lineageTag: 1a2b3c4d-0003-4000-8000-000000000014
+		summarizeBy: none
+		sourceColumn: Order Status
+
+	column YearMonth = FORMAT(ecommerce_sales_cleaned[Order Date], "yyyy-MM")
+		dataType: string
+		lineageTag: 1a2b3c4d-0004-4000-8000-000000000001
+		summarizeBy: none
+
+	column 'Month Sort' = YEAR(ecommerce_sales_cleaned[Order Date]) * 100 + MONTH(ecommerce_sales_cleaned[Order Date])
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a2b3c4d-0004-4000-8000-000000000002
+		summarizeBy: none
+
+	column 'Month Name' = FORMAT(ecommerce_sales_cleaned[Order Date], "MMM yyyy")
+		dataType: string
+		lineageTag: 1a2b3c4d-0004-4000-8000-000000000003
+		summarizeBy: none
+		sortByColumn: 'Month Sort'
+
+	partition ecommerce_sales_cleaned = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents("c:\Users\miraj\OneDrive\Desktop\Customer_RFM_Analysis\data\ecommerce_sales_cleaned.csv"),[Delimiter=",", Columns=14, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					#"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					#"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Order ID", type text}, {"Order Date", type date}, {"Customer ID", type text}, {"Customer Name", type text}, {"City", type text}, {"State", type text}, {"Region", type text}, {"Product Name", type text}, {"Category", type text}, {"Sales", type number}, {"Quantity", Int64.Type}, {"Profit", type number}, {"Payment Method", type text}, {"Order Status", type text}})
+				in
+					#"Changed Type"

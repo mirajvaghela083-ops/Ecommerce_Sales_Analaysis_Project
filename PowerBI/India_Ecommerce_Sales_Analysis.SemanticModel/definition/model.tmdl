@@ -1,0 +1,12 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+	annotation PBI_QueryOrder = ["ecommerce_sales_cleaned"]
+
+ref table ecommerce_sales_cleaned
+
